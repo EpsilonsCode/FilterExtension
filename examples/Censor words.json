@@ -1,0 +1,212 @@
+{
+  "id": "4",
+  "name": "Censor words",
+  "filterOptions": {
+    "color": "#c061cb",
+    "enabled": true,
+    "onlineLearning": false,
+    "checkLinks": false,
+    "disablesSites": true,
+    "blacklist": true,
+    "matches": "<all_urls>"
+  },
+  "websiteModel": {
+    "modelType": "ON_LOAD",
+    "reactFlowInstance": {
+      "nodes": [
+        {
+          "id": "dndnode_181s2d0jb",
+          "type": "modelNode",
+          "position": {
+            "x": 237.82686110818855,
+            "y": 329.86866204044674
+          },
+          "data": {
+            "nodeInstance": {
+              "id": "dndnode_181s2d0jb",
+              "name": "Censor word",
+              "builtin": true,
+              "undeletable": false,
+              "input_types": [
+                [
+                  "word",
+                  false
+                ]
+              ],
+              "input_nodes": {
+                "__type": "Map",
+                "entries": []
+              },
+              "input_nodes_serial": {
+                "__type": "Map",
+                "entries": []
+              },
+              "output_type": true,
+              "code": "\n  function censorWord() {\n  if (!word || typeof word !== \"string\") return;\n\n  var safeWord = word.replace(/[.*+?^$/{}()|[]\\]/g, '\\$&');\n\n  var regex = new RegExp(safeWord, \"gi\");\n\n  function walk(node) {\n    if (node.nodeType === Node.TEXT_NODE) {\n      var text = node.textContent;\n      if (regex.test(text)) {\n        var censoredText = text.replace(regex, function (match) {\n          return \"*\".repeat(match.length);\n        });\n        node.textContent = censoredText;\n      }\n    } else if (node.nodeType === Node.ELEMENT_NODE) {\n      var tag = node.tagName.toLowerCase();\n      if (tag !== \"script\" && tag !== \"style\" && tag !== \"noscript\") {\n        Array.from(node.childNodes).forEach(walk);\n      }\n    }\n  }\n\n  walk(document.body);\n}\n  return censorWord;\n  "
+            }
+          },
+          "measured": {
+            "width": 182,
+            "height": 66
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "dndnode_768mmg6rx",
+          "type": "modelNode",
+          "position": {
+            "x": 19.20552749428606,
+            "y": 327.8143464978679
+          },
+          "data": {
+            "nodeInstance": {
+              "id": "dndnode_768mmg6rx",
+              "name": "Bang",
+              "builtin": false,
+              "undeletable": false,
+              "input_types": [],
+              "input_nodes": {
+                "__type": "Map",
+                "entries": []
+              },
+              "input_nodes_serial": {
+                "__type": "Map",
+                "entries": []
+              },
+              "output_type": true,
+              "code": "return \"bang\";"
+            }
+          },
+          "measured": {
+            "width": 182,
+            "height": 66
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "dndnode_uv5bueb04",
+          "type": "modelNode",
+          "position": {
+            "x": 482.1464306593076,
+            "y": 368.31021726816573
+          },
+          "data": {
+            "nodeInstance": {
+              "id": "dndnode_uv5bueb04",
+              "name": "Run function end node",
+              "builtin": true,
+              "undeletable": false,
+              "input_types": [
+                [
+                  "func",
+                  false
+                ]
+              ],
+              "input_nodes": {
+                "__type": "Map",
+                "entries": []
+              },
+              "input_nodes_serial": {
+                "__type": "Map",
+                "entries": []
+              },
+              "output_type": false,
+              "code": "return func();"
+            }
+          },
+          "measured": {
+            "width": 182,
+            "height": 66
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "dndnode_8qiwv0k4x",
+          "type": "modelNode",
+          "position": {
+            "x": 477.56066903440455,
+            "y": 276.37143933076516
+          },
+          "data": {
+            "nodeInstance": {
+              "id": "dndnode_8qiwv0k4x",
+              "name": "Mutation observer",
+              "builtin": true,
+              "undeletable": false,
+              "input_types": [
+                [
+                  "func",
+                  false
+                ]
+              ],
+              "input_nodes": {
+                "__type": "Map",
+                "entries": []
+              },
+              "input_nodes_serial": {
+                "__type": "Map",
+                "entries": []
+              },
+              "output_type": false,
+              "code": "\n\nconst observer = new MutationObserver(() => {\n  func();\n});\n\n// Start observing\nobserver.observe(document.body, {\n  childList: true,\n  subtree: true\n});\n  "
+            }
+          },
+          "measured": {
+            "width": 182,
+            "height": 66
+          },
+          "selected": false,
+          "dragging": false
+        }
+      ],
+      "edges": [
+        {
+          "source": "dndnode_768mmg6rx",
+          "sourceHandle": "output",
+          "target": "dndnode_181s2d0jb",
+          "targetHandle": "word-false",
+          "id": "xy-edge__dndnode_768mmg6rxoutput-dndnode_181s2d0jbword-false"
+        },
+        {
+          "source": "dndnode_181s2d0jb",
+          "sourceHandle": "output",
+          "target": "dndnode_8qiwv0k4x",
+          "targetHandle": "func-false",
+          "id": "xy-edge__dndnode_181s2d0jboutput-dndnode_8qiwv0k4xfunc-false"
+        },
+        {
+          "source": "dndnode_181s2d0jb",
+          "sourceHandle": "output",
+          "target": "dndnode_uv5bueb04",
+          "targetHandle": "func-false",
+          "id": "xy-edge__dndnode_181s2d0jboutput-dndnode_uv5bueb04func-false"
+        }
+      ],
+      "viewport": {
+        "x": 11.668773298730514,
+        "y": 77.83750045099458,
+        "zoom": 0.9024082627475764
+      }
+    }
+  },
+  "trainModel": {
+    "modelType": "ON_TRAIN",
+    "reactFlowInstance": null
+  },
+  "addModel": {
+    "modelType": "ON_ADD_TO_FILTER",
+    "reactFlowInstance": null
+  },
+  "imageModel": {
+    "modelType": "ON_IMAGE",
+    "reactFlowInstance": null
+  },
+  "data": {
+    "__type": "Map",
+    "entries": []
+  },
+  "websites": []
+}

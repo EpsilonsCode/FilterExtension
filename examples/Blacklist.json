@@ -1,0 +1,254 @@
+{
+  "id": "1",
+  "name": "Blacklist",
+  "filterOptions": {
+    "color": "",
+    "enabled": true,
+    "onlineLearning": false,
+    "checkLinks": false,
+    "disablesSites": true,
+    "blacklist": true,
+    "matches": "<all_urls>"
+  },
+  "websiteModel": {
+    "modelType": "ON_LOAD",
+    "reactFlowInstance": {
+      "nodes": [
+        {
+          "id": "dndnode_k7s9c4lll",
+          "type": "modelNode",
+          "position": {
+            "x": -73.50341612445324,
+            "y": 299.68118854180506
+          },
+          "data": {
+            "nodeInstance": {
+              "id": "dndnode_k7s9c4lll",
+              "name": "Website URL",
+              "builtin": true,
+              "undeletable": false,
+              "input_types": [],
+              "input_nodes": {
+                "__type": "Map",
+                "entries": []
+              },
+              "input_nodes_serial": {
+                "__type": "Map",
+                "entries": []
+              },
+              "output_type": true,
+              "code": "return window.location.href"
+            }
+          },
+          "measured": {
+            "width": 182,
+            "height": 66
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "dndnode_1nf81czc4",
+          "type": "modelNode",
+          "position": {
+            "x": 130.74086658753023,
+            "y": 202.91975165385455
+          },
+          "data": {
+            "nodeInstance": {
+              "id": "dndnode_1nf81czc4",
+              "name": "Get filter websites",
+              "builtin": true,
+              "undeletable": false,
+              "input_types": [],
+              "input_nodes": {
+                "__type": "Map",
+                "entries": []
+              },
+              "input_nodes_serial": {
+                "__type": "Map",
+                "entries": []
+              },
+              "output_type": true,
+              "code": "return browser.runtime.sendMessage({type: \"getFilterWebsites\", filterId: filterId});"
+            }
+          },
+          "measured": {
+            "width": 182,
+            "height": 66
+          },
+          "selected": false
+        },
+        {
+          "id": "dndnode_x6kska04b",
+          "type": "modelNode",
+          "position": {
+            "x": 599.3756015801474,
+            "y": 240.27230209984387
+          },
+          "data": {
+            "nodeInstance": {
+              "id": "dndnode_x6kska04b",
+              "name": "Close tab",
+              "builtin": true,
+              "undeletable": false,
+              "input_types": [
+                [
+                  "condition",
+                  false
+                ]
+              ],
+              "input_nodes": {
+                "__type": "Map",
+                "entries": []
+              },
+              "input_nodes_serial": {
+                "__type": "Map",
+                "entries": []
+              },
+              "output_type": false,
+              "code": "if(condition)\n return browser.runtime.sendMessage({type: \"closeTab\"});"
+            }
+          },
+          "measured": {
+            "width": 182,
+            "height": 66
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "dndnode_a0tjinths",
+          "type": "modelNode",
+          "position": {
+            "x": 367.82904568100474,
+            "y": 240.55279595440606
+          },
+          "data": {
+            "nodeInstance": {
+              "id": "dndnode_a0tjinths",
+              "name": "Elements exists",
+              "builtin": true,
+              "undeletable": false,
+              "input_types": [
+                [
+                  "array",
+                  false
+                ],
+                [
+                  "predicate",
+                  false
+                ]
+              ],
+              "input_nodes": {
+                "__type": "Map",
+                "entries": []
+              },
+              "input_nodes_serial": {
+                "__type": "Map",
+                "entries": []
+              },
+              "output_type": true,
+              "code": "\nreturn array.some(predicate);\n"
+            }
+          },
+          "measured": {
+            "width": 182,
+            "height": 66
+          },
+          "selected": false
+        },
+        {
+          "id": "dndnode_6jeph8s0v",
+          "type": "modelNode",
+          "position": {
+            "x": 150.35983188957877,
+            "y": 302.92089387148
+          },
+          "data": {
+            "nodeInstance": {
+              "id": "dndnode_6jeph8s0v",
+              "name": "Is same url",
+              "builtin": false,
+              "undeletable": false,
+              "input_types": [
+                [
+                  "url",
+                  false
+                ]
+              ],
+              "input_nodes": {
+                "__type": "Map",
+                "entries": []
+              },
+              "input_nodes_serial": {
+                "__type": "Map",
+                "entries": []
+              },
+              "output_type": true,
+              "code": "let predicate = function(website) {\n  return website.url === url;\n};\nreturn predicate;"
+            }
+          },
+          "measured": {
+            "width": 182,
+            "height": 66
+          },
+          "selected": false,
+          "dragging": false
+        }
+      ],
+      "edges": [
+        {
+          "source": "dndnode_1nf81czc4",
+          "sourceHandle": "output",
+          "target": "dndnode_a0tjinths",
+          "targetHandle": "array-false",
+          "id": "xy-edge__dndnode_1nf81czc4output-dndnode_a0tjinthsarray-false"
+        },
+        {
+          "source": "dndnode_k7s9c4lll",
+          "sourceHandle": "output",
+          "target": "dndnode_6jeph8s0v",
+          "targetHandle": "url-false",
+          "id": "xy-edge__dndnode_k7s9c4llloutput-dndnode_6jeph8s0vurl-false"
+        },
+        {
+          "source": "dndnode_6jeph8s0v",
+          "sourceHandle": "output",
+          "target": "dndnode_a0tjinths",
+          "targetHandle": "predicate-false",
+          "id": "xy-edge__dndnode_6jeph8s0voutput-dndnode_a0tjinthspredicate-false"
+        },
+        {
+          "source": "dndnode_a0tjinths",
+          "sourceHandle": "output",
+          "target": "dndnode_x6kska04b",
+          "targetHandle": "condition-false",
+          "id": "xy-edge__dndnode_a0tjinthsoutput-dndnode_x6kska04bcondition-false"
+        }
+      ],
+      "viewport": {
+        "x": 79.04098509669336,
+        "y": 204.84599118518426,
+        "zoom": 0.6807980871523827
+      }
+    }
+  },
+  "trainModel": {
+    "modelType": "ON_TRAIN",
+    "reactFlowInstance": null
+  },
+  "addModel": {
+    "modelType": "ON_ADD_TO_FILTER",
+    "reactFlowInstance": null
+  },
+  "imageModel": {
+    "modelType": "ON_IMAGE",
+    "reactFlowInstance": null
+  },
+  "data": {
+    "__type": "Map",
+    "entries": []
+  },
+  "websites": []
+}
