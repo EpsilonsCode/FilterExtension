@@ -1,19 +1,13 @@
-import React, { useEffect, useState } from "react";
-import logo from "@assets/img/logo.svg";
+import { useEffect, useState } from "react";
 import Filter from "@src/lib/model/Filter";
 import * as Storage from "@src/lib/StorageHandler";
 import { WebsiteData } from "@src/lib/DataScraper";
-import {
-  DebugMessage,
-  GetPopupWebsiteDataMessage,
-  GetWebsiteDataMessage,
-  RegisterUserScriptMessage,
-} from "@src/lib/Message";
+import { GetPopupWebsiteDataMessage, RegisterUserScriptMessage } from "@src/lib/Message";
 import { mapToFullJS } from "@src/lib/model/nodes/NodeCompiler";
 import { getNodeInstancesFromReactFlow } from "../filter_model_popup/dnd/Flow";
 import { FilterModelType } from "@src/lib/model/FilterModel";
 import { MATCHES, MATCHES_TRAIN, WORLD_ID } from "@src/lib/Constants";
-import browser, { runtime, UserScripts } from "webextension-polyfill";
+import browser from "webextension-polyfill";
 
 export default function Popup() {
   const [filters, setFilters] = useState<Filter[]>([]);
@@ -34,7 +28,6 @@ export default function Popup() {
 
     fetchActiveTab();
 
-    // Optional: listen for tab changes and keep it updated
     browser.tabs.onActivated.addListener(({ tabId }) => {
       setActiveTabId(tabId);
     });
@@ -62,7 +55,6 @@ export default function Popup() {
           tabId: activeTabId,
         } as GetPopupWebsiteDataMessage)
         .then((reply) => {
-          //if (reply instanceof WebsiteData || true) {
           filter.websites.push(reply as WebsiteData);
           Storage.updateFilterInDatabase(filter).then(() => {
             Storage.getAllFiltersFromDatabase().then((f) => setFilters(f));
@@ -96,8 +88,6 @@ export default function Popup() {
               height: 800,
             });
           }
-
-          //}
         });
     } else {
       const newArr = structuredClone(filter.websites).filter((item) => item.url !== activeTabURL);

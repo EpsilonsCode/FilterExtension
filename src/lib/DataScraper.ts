@@ -64,32 +64,25 @@ export function scrapeWebsite(url: string): WebsiteData {
   const startTime = Date.now();
 
   try {
-    // 1. Fetch the website HTML
     const html = document.documentElement.outerHTML;
     const pageSize = new Blob([html]).size;
 
-    // 2. Parse the HTML
     const parser = new DOMParser();
     const doc = parser.parseFromString(html, "text/html");
 
-    // 3. Create WebsiteData instance
     const websiteData = new WebsiteData(url);
     websiteData.fullSource = html;
     websiteData.pageSize = pageSize;
     websiteData.loadTime = Date.now() - startTime;
 
-    // 4. Extract basic info
     websiteData.title = doc.title;
     websiteData.textContent = doc.body.textContent?.trim() || "";
 
-    // 5. Extract metadata
     extractMetaData(doc, websiteData);
 
-    // 6. Extract media
     extractImages(doc, websiteData, url);
     extractVideos(doc, websiteData, url);
 
-    // 7. Extract links and structure
     extractLinks(doc, websiteData, url);
     extractHeadings(doc, websiteData);
 
@@ -100,9 +93,6 @@ export function scrapeWebsite(url: string): WebsiteData {
   }
 }
 
-/**
- * Fetch website with proper headers and error handling
- */
 async function fetchWebsite(url: string): Promise<Response> {
   let l = navigator.language;
   const headers = new Headers({
@@ -125,11 +115,7 @@ async function fetchWebsite(url: string): Promise<Response> {
   return response;
 }
 
-/**
- * Extract all meta tags and metadata
- */
 function extractMetaData(doc: Document, websiteData: WebsiteData): void {
-  // Standard meta tags
   const descriptionMeta = doc.querySelector('meta[name="description"]');
   if (descriptionMeta) {
     websiteData.metaDescription = descriptionMeta.getAttribute("content") || "";
@@ -143,13 +129,11 @@ function extractMetaData(doc: Document, websiteData: WebsiteData): void {
       .filter((k) => k.length > 0);
   }
 
-  // Favicon
   const favicon = doc.querySelector('link[rel="icon"], link[rel="shortcut icon"]');
   if (favicon) {
     websiteData.faviconUrl = new URL(favicon.getAttribute("href") || "", websiteData.url).toString();
   }
 
-  // Open Graph tags
   const ogTags: { [key: string]: string } = {};
   doc.querySelectorAll('meta[property^="og:"]').forEach((meta) => {
     const property = meta.getAttribute("property") || "";
@@ -157,7 +141,6 @@ function extractMetaData(doc: Document, websiteData: WebsiteData): void {
   });
   websiteData.ogTags = ogTags;
 
-  // Twitter Card tags
   const twitterCards: { [key: string]: string } = {};
   doc.querySelectorAll('meta[name^="twitter:"]').forEach((meta) => {
     const name = meta.getAttribute("name") || "";
@@ -166,11 +149,7 @@ function extractMetaData(doc: Document, websiteData: WebsiteData): void {
   websiteData.twitterCards = twitterCards;
 }
 
-/**
- * Extract all images from the document
- */
 function extractImages(doc: Document, websiteData: WebsiteData, baseUrl: string): void {
-  // Regular img tags
   doc.querySelectorAll("img").forEach((img) => {
     const src = img.getAttribute("src");
     if (!src) return;
@@ -193,19 +172,16 @@ function extractImages(doc: Document, websiteData: WebsiteData, baseUrl: string)
     }
   });
 
-  // Picture sources
   doc.querySelectorAll("picture source").forEach((source) => {
     const srcset = source.getAttribute("srcset");
     if (!srcset) return;
 
-    // Take the first source from srcset
     const firstSrc = srcset.split(",")[0].trim().split(" ")[0];
     const absoluteSrc = new URL(firstSrc, baseUrl).toString();
 
     websiteData.images.push(new WebsiteImage(absoluteSrc, "", 0, 0, "", "picture"));
   });
 
-  // Background images (limited capability without computed styles)
   doc.querySelectorAll('*[style*="background-image"]').forEach((element) => {
     const style = element.getAttribute("style");
     if (!style) return;
@@ -218,11 +194,7 @@ function extractImages(doc: Document, websiteData: WebsiteData, baseUrl: string)
   });
 }
 
-/**
- * Extract all videos from the document
- */
 function extractVideos(doc: Document, websiteData: WebsiteData, baseUrl: string): void {
-  // HTML5 video elements
   doc.querySelectorAll("video").forEach((video) => {
     const source = video.querySelector("source");
     const src = video.getAttribute("src") || (source ? source.getAttribute("src") : "");
@@ -241,7 +213,6 @@ function extractVideos(doc: Document, websiteData: WebsiteData, baseUrl: string)
     );
   });
 
-  // iframe videos (YouTube, Vimeo, etc.)
   doc.querySelectorAll("iframe").forEach((iframe) => {
     const src = iframe.getAttribute("src");
     if (!src) return;
@@ -267,9 +238,6 @@ function extractVideos(doc: Document, websiteData: WebsiteData, baseUrl: string)
   });
 }
 
-/**
- * Extract all links from the document
- */
 function extractLinks(doc: Document, websiteData: WebsiteData, baseUrl: string): void {
   doc.querySelectorAll("a[href]").forEach((anchor) => {
     const href = anchor.getAttribute("href");
@@ -297,9 +265,6 @@ function extractLinks(doc: Document, websiteData: WebsiteData, baseUrl: string):
   });
 }
 
-/**
- * Extract all headings from the document
- */
 function extractHeadings(doc: Document, websiteData: WebsiteData): void {
   for (let level = 1; level <= 6; level++) {
     const headingElements = doc.querySelectorAll(`h${level}`);

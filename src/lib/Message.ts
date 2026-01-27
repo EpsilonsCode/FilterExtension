@@ -1,8 +1,9 @@
 import Filter from "@src/lib/model/Filter";
 import FilterOptions from "@src/lib/model/FilterOptions";
-import browser, { runtime } from "webextension-polyfill";
+import browser from "webextension-polyfill";
 import { WebsiteData } from "./DataScraper";
 
+// All internal extension messages are of type Message
 export interface Message {
   type: string;
 }

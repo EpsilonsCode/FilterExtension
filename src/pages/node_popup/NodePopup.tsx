@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
-import logo from "@assets/img/logo.svg";
+
 import "@pages/newtab/Newtab.css";
-import Essa from "@src/lib/essa";
+
 import "@assets/styles/tailwind.css";
 import Prism from "prismjs";
 import "prismjs/themes/prism.css";
@@ -281,7 +281,7 @@ function DynamicFields({ setArguments2, builtin }: { setArguments2: (args: strin
           .filter((field) => field[0] !== "")
           .map((val) => val[0])
           .join(", ");
-        console.log(args);
+
         setArguments2(`function run(${args}) {`);
       })
       .catch((error) => console.log(error));
@@ -312,9 +312,7 @@ function DynamicFields({ setArguments2, builtin }: { setArguments2: (args: strin
       })
       .catch((error) => console.log(error));
   };
-  fields.map(([text, checked], index) => {
-    console.log(text, checked);
-  });
+
   return (
     <div className="w-full border rounded p-3 bg-gray-50 overflow-x-auto">
       <div className="flex gap-2 flex-wrap">

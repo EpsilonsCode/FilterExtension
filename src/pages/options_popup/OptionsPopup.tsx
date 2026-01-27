@@ -25,7 +25,7 @@ function BackButton() {
 }
 
 export default function OptionsPopup() {
-  const [filter, setFilter] = useState<Filter | undefined>(undefined); // adjust type accordingly
+  const [filter, setFilter] = useState<Filter | undefined>(undefined);
   const filterId = new URLSearchParams(window.location.search).get("filter");
   const [showDataPanel, setShowDataPanel] = useState(false);
   const toggleDataPanel = () => setShowDataPanel((v) => !v);
@@ -51,10 +51,9 @@ export default function OptionsPopup() {
 
   function updateFilter() {
     if (!filter) return;
-    // write to DB
+
     Storage.updateFilterInDatabase(filter);
 
-    // force react to re-render by creating a shallow copy
     setFilter({ ...filter });
   }
 
@@ -137,7 +136,6 @@ export default function OptionsPopup() {
   return (
     <div className="w-full h-full p-6 bg-gray-50 text-gray-900 space-y-6">
       <div className="flex items-center gap-3">
-        {/* <BackButton /> */}
         <h1 className="text-2xl font-semibold">Options</h1>
       </div>
 
@@ -145,7 +143,6 @@ export default function OptionsPopup() {
         <FlowButton modelType={FilterModelType.ON_LOAD_WEBSITE} />
         <FlowButton modelType={FilterModelType.ON_TRAIN} />
         <FlowButton modelType={FilterModelType.ON_ADD_TO_FILTER} />
-        {/* <FlowButton modelType={FilterModelType.ON_IMAGE} /> */}
       </div>
 
       <TrainButton />
@@ -160,9 +157,6 @@ export default function OptionsPopup() {
         <FilterOption filter={filter} name="Enabled" id="enabled" inputType={InputType.Checkbox} />
         <FilterOption filter={filter} name="Color" id="color" inputType={InputType.Color} />
         <FilterOption filter={filter} name="Online Learning" id="onlineLearning" inputType={InputType.Checkbox} />
-        {/* <FilterOption filter={filter} name="Check Links" id="checkLinks" inputType={InputType.Checkbox} /> */}
-        {/* <FilterOption filter={filter} name="Disables Sites" id="disablesSites" inputType={InputType.Checkbox} /> */}
-        {/* <FilterOption filter={filter} name="Black List" id="blacklist" inputType={InputType.Checkbox} /> */}
         <FilterOption filter={filter} name="Matches" id="matches" inputType={InputType.Text} />
       </div>
       {showDataPanel && <DataPanel filter={filter} close={toggleDataPanel} updateFilter={updateFilter} />}
@@ -210,7 +204,7 @@ function FilterOption({
       },
       [InputType.Number]: () => {
         const num = value === "" ? "" : Number(value);
-        //setInputValue(num);
+
         console.log(num);
       },
       [InputType.Text]: () => {
@@ -325,7 +319,6 @@ function DataPanel({ filter, close, updateFilter }: { filter: Filter; close: () 
 
   return (
     <div className="fixed top-0 right-0 w-[420px] h-full bg-white shadow-2xl border-l z-50 flex flex-col">
-      {/* Header */}
       <div className="p-4 border-b flex justify-between items-center bg-gray-50">
         <h2 className="text-xl font-semibold">Manage Data</h2>
         <button className="text-gray-500 hover:text-gray-700 text-lg" onClick={close}>
@@ -334,13 +327,11 @@ function DataPanel({ filter, close, updateFilter }: { filter: Filter; close: () 
       </div>
 
       <div className="flex-grow overflow-y-auto p-4 space-y-6">
-        {/* Import Button */}
         <div className="space-y-2">
           <label className="font-medium">Import entries from file</label>
           <input type="file" accept=".json,.txt" onChange={importFromFile} className="w-full" />
         </div>
 
-        {/* Export All */}
         <button
           onClick={exportAll}
           className="w-full px-3 py-2 bg-blue-500 text-white rounded-lg shadow hover:bg-blue-600"
@@ -348,7 +339,6 @@ function DataPanel({ filter, close, updateFilter }: { filter: Filter; close: () 
           Export All Entries
         </button>
 
-        {/* Entries */}
         <div>
           <h3 className="text-lg font-semibold mb-2">Entries</h3>
 
@@ -357,7 +347,6 @@ function DataPanel({ filter, close, updateFilter }: { filter: Filter; close: () 
           <div className="space-y-3">
             {dataEntries.map(([key, value]) => (
               <div key={key} className="p-3 bg-gray-100 border rounded-lg shadow-sm">
-                {/* Header Row */}
                 <div className="flex justify-between items-center">
                   <button onClick={() => toggleExpand(key)} className="font-medium text-left">
                     {key}

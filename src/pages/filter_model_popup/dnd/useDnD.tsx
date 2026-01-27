@@ -1,13 +1,7 @@
-import { useReactFlow, XYPosition } from '@xyflow/react';
-import {
-  createContext,
-  Dispatch,
-  SetStateAction,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-} from 'react';
+// based on this example from ReactFlow documentation: https://reactflow.dev/examples/interaction/drag-and-drop
+
+import { useReactFlow, XYPosition } from "@xyflow/react";
+import { createContext, Dispatch, SetStateAction, useCallback, useContext, useEffect, useState } from "react";
 
 export type OnDropAction = ({ position }: { position: XYPosition }) => void;
 
@@ -54,7 +48,7 @@ export const useDnD = () => {
   const context = useContext(DnDContext);
 
   if (!context) {
-    throw new Error('useDnD must be used within a DnDProvider');
+    throw new Error("useDnD must be used within a DnDProvider");
   }
 
   const { isDragging, setIsDragging, setDropAction, dropAction } = context;
@@ -69,7 +63,7 @@ export const useDnD = () => {
       setIsDragging(true);
       setDropAction(onDrop);
     },
-    [setIsDragging, setDropAction],
+    [setIsDragging, setDropAction]
   );
 
   const onDragEnd = useCallback(
@@ -83,7 +77,7 @@ export const useDnD = () => {
 
       // Use elementFromPoint to get the actual element under the pointer
       const elementUnderPointer = document.elementFromPoint(event.clientX, event.clientY);
-      const isDroppingOnFlow = elementUnderPointer?.closest('.react-flow');
+      const isDroppingOnFlow = elementUnderPointer?.closest(".react-flow");
       event.preventDefault();
 
       // Only allow dropping on the flow area
@@ -94,17 +88,17 @@ export const useDnD = () => {
 
       setIsDragging(false);
     },
-    [screenToFlowPosition, setIsDragging, dropAction],
+    [screenToFlowPosition, setIsDragging, dropAction]
   );
 
   // Add global touch event listeners
   useEffect(() => {
     if (!isDragging) return;
 
-    document.addEventListener('pointerup', onDragEnd);
+    document.addEventListener("pointerup", onDragEnd);
 
     return () => {
-      document.removeEventListener('pointerup', onDragEnd);
+      document.removeEventListener("pointerup", onDragEnd);
     };
   }, [onDragEnd, isDragging]);
 
@@ -125,9 +119,9 @@ export const useDnDPosition = () => {
   }, []);
 
   useEffect(() => {
-    document.addEventListener('pointermove', onDrag);
+    document.addEventListener("pointermove", onDrag);
     return () => {
-      document.removeEventListener('pointermove', onDrag);
+      document.removeEventListener("pointermove", onDrag);
     };
   }, [onDrag]);
 

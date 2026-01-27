@@ -8,14 +8,6 @@ browser.runtime.onMessage.addListener((message: unknown, sender: browser.Runtime
   return handleMessage(message as AllMessage, sender); // return the Promise
 });
 
-// browser.runtime.onUserScriptMessage.addListener((message: unknown, sender: browser.Runtime.MessageSender) => {
-//   let msg = message as AllMessage;
-//   console.log("user script message");
-//   if (msg.type === "closeTab" && sender.tab?.id) {
-//     browser.tabs.remove(sender.tab.id);
-//   }
-// });
-
 async function handleMessage(
   message: AllMessage,
   sender: browser.Runtime.MessageSender
@@ -24,7 +16,6 @@ async function handleMessage(
   try {
     switch (message.type) {
       case "closeTab":
-        console.log("mam");
         if (sender.tab?.id) {
           browser.tabs.remove(sender.tab.id);
         }
@@ -63,8 +54,7 @@ async function handleMessage(
         });
         return websiteData;
       case "debug":
-        console.log("MESSAGE:");
-        console.log(message.message);
+        console.log("Got debug message: " + message.message);
         break;
     }
   } catch (error) {
@@ -117,15 +107,14 @@ function handleUserScriptMessage(
         .catch((error) => console.error("Error getting websites:", error));
       break;
     case "finishTraining":
-      console.log("Finish training with id: " + message.filterId + "train");
+      console.log("Finished training with id: " + message.filterId + "train");
       browser.userScripts.unregister({ ids: [message.filterId + "train"] } as browser.UserScripts.UserScriptFilter);
       if (sender.tab?.id) {
         browser.tabs.remove(sender.tab.id);
       }
       break;
     case "debug":
-      console.log("MESSAGE:");
-      console.log(message.message);
+      console.log("Got debug message: " + message.message);
       break;
   }
   return true;
@@ -147,7 +136,7 @@ if (browser.userScripts) {
 
 browser.permissions.onAdded.addListener(async (permissions) => {
   configureUserScripts();
-
+  // registers script that load tensorflowJS
   browser.userScripts.register([
     {
       id: "sandbox",
@@ -160,7 +149,5 @@ browser.permissions.onAdded.addListener(async (permissions) => {
 });
 
 browser.tabs.onRemoved.addListener((tabId, removeInfo) => {
-  // console.log(`Tab ${tabId} was closed.`);
-  // console.log(`It belonged to window ${removeInfo.windowId}.`);
   browser.storage.local.remove(tabId.toString());
 });

@@ -1,3 +1,5 @@
+// based on this example from ReactFlow documentation: https://reactflow.dev/examples/interaction/drag-and-drop
+
 import { NodeInstance } from "@src/lib/model/nodes/NodeInstance";
 import { Handle, NodeProps, Position } from "@xyflow/react";
 import "@assets/styles/tailwind.css";

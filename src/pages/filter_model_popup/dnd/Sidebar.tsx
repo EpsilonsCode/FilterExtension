@@ -1,3 +1,5 @@
+// based on this example from ReactFlow documentation: https://reactflow.dev/examples/interaction/drag-and-drop
+
 import { useReactFlow, XYPosition } from "@xyflow/react";
 import { useCallback, useState } from "react";
 import { OnDropAction, useDnD, useDnDPosition } from "./useDnD";
@@ -11,12 +13,9 @@ import {
   STRING_NODE_TYPES,
 } from "@src/lib/model/nodes/NodeList";
 
-// This is a simple ID generator for the nodes.
-// You can customize this to use your own ID generation logic.
-
 export function Sidebar() {
   const { onDragStart, isDragging } = useDnD();
-  // The type of the node that is being dragged.
+
   const [type, setType] = useState<string | null>(null);
 
   const { setNodes, getNodes } = useReactFlow();
@@ -34,8 +33,6 @@ export function Sidebar() {
   const createAddNewNode = useCallback(
     (nodeInstance: NodeInstance): OnDropAction => {
       return ({ position }: { position: XYPosition }) => {
-        // Here, we create a new node and add it to the flow.
-        // You can customize the behavior of what happens when a node is dropped on the flow here.
         position = {
           x: position.x - 90,
           y: position.y - 45,

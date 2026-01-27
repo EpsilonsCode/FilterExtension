@@ -1,3 +1,5 @@
+// based on this example from ReactFlow documentation: https://reactflow.dev/examples/interaction/drag-and-drop
+
 import { useCallback, useEffect, useState } from "react";
 import {
   Background,
@@ -21,7 +23,7 @@ import "@xyflow/react/dist/style.css";
 import { Sidebar } from "./Sidebar";
 import { DnDProvider } from "./useDnD";
 import { ModelNode } from "./ModelNode";
-import { NodeInstance, DefaultNodeInstance } from "@src/lib/model/nodes/NodeInstance";
+import { NodeInstance } from "@src/lib/model/nodes/NodeInstance";
 import { FilterModelType, ModelNodeType, ReactFlowInstanceType } from "@src/lib/model/FilterModel";
 import { UpdateUserScriptMessage } from "@src/lib/Message";
 import * as Storage from "@src/lib/StorageHandler";
@@ -29,8 +31,7 @@ import browser from "webextension-polyfill";
 import Filter from "@src/lib/model/Filter";
 
 import { mapToFullJS } from "@src/lib/model/nodes/NodeCompiler";
-import { MATCHES, WORLD_ID } from "@src/lib/Constants";
-import { CLOSE, GET_FILTER_WEBSITES, SET_FILTER_DATA } from "@src/lib/model/nodes/NodeList";
+import { WORLD_ID } from "@src/lib/Constants";
 
 function BackButton() {
   const goBack = () => {

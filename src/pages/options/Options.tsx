@@ -6,7 +6,7 @@ import * as Storage from "@src/lib/StorageHandler";
 import browser from "webextension-polyfill";
 
 import { RegisterUserScriptMessage, UnegisterUserScriptMessage } from "@src/lib/Message";
-import { MATCHES, WORLD_ID } from "@src/lib/Constants";
+import { WORLD_ID } from "@src/lib/Constants";
 import { mapReplacer, mapReviver } from "@src/lib/Util";
 
 export default function Options() {
@@ -79,7 +79,6 @@ export default function Options() {
         const newFilter = await Storage.addFilterToDatabase(importedFilter.name);
 
         // Merge other properties from the imported JSON if needed
-        // (e.g., filterOptions, models, etc.)
         if (importedFilter.filterOptions) newFilter.filterOptions = importedFilter.filterOptions;
         if (importedFilter.websiteModel) newFilter.websiteModel = importedFilter.websiteModel;
         if (importedFilter.trainModel) newFilter.trainModel = importedFilter.trainModel;
@@ -119,7 +118,7 @@ export default function Options() {
       setLoading(true);
       try {
         const ok = await browser.permissions.request({ permissions: ["userScripts"] });
-        setUserScriptsGranted(ok); // <- this triggers re-render
+        setUserScriptsGranted(ok);
       } catch (err) {
         console.error(err);
       } finally {
@@ -150,7 +149,6 @@ export default function Options() {
     return <UserScriptsPermissionButton />;
   }
 
-  // --- Render the main UI if permission is granted
   return (
     <div className="p-6 max-w-3xl mx-auto space-y-6">
       <div className="flex justify-center gap-4">

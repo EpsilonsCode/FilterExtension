@@ -1,8 +1,7 @@
-import { GetDataMessage, SetDataMessage } from "@src/lib/Message";
 import { DefaultNodeInstance, NodeInstance } from "./NodeInstance";
 import { FilterModelType } from "../FilterModel";
-
-const classDefs = `
+// compiles filter into js code
+const classDefinitions = `
 
 class NodeType {
   name;
@@ -63,13 +62,6 @@ class CustomNodeInstance extends NodeInstance {
 const tf = window.tf;
 `;
 
-/**
- * Generates JavaScript code for a Map<string, function> (codeMap)
- * from a list of NodeInstance objects.
- *
- * @param nodes List of NodeInstance
- * @returns string containing JS code for codeMap
- */
 function generateCodeMapJS(nodes: NodeInstance[]): string {
   let codeLines: string[] = [];
   codeLines.push(`const codeMap = new Map();`);
@@ -77,19 +69,20 @@ function generateCodeMapJS(nodes: NodeInstance[]): string {
   nodes.forEach((node) => {
     // Escape backticks and backslashes in the code
     const safeCode = node.code.replace(/\\/g, "\\\\").replace(/`/g, "\\`");
-    // Generate function
+
     codeLines.push(
       `codeMap.set('${node.id}', async (${node.input_types.map((input, i) => input[0]).join(", ")}) => { ${safeCode} });`
     );
   });
-
-  //codeLines.push(`export { codeMap };`);
 
   return codeLines.join("\n");
 }
 
 type NodeMap = Map<string, NodeInstance>;
 
+/**
+ * Generates the full code string for a given filter (map of NodeInstances)
+ */
 export function mapToFullJS(filterId: string, nodeMap: NodeMap, modelType: FilterModelType, enabled: boolean): string {
   if (!enabled) return "";
   const executor = `
@@ -101,15 +94,13 @@ class FlowExecutor {
         this.codeMap = codeMap;
     }
 
-    /**
-     * Executes a node recursively and caches the outputs.
-     */
+
     async run(nodeId) {
         if (this.outputCache.has(nodeId)) return this.outputCache.get(nodeId);
 
         const node = this.nodes.get(nodeId);
         if (!node) throw new Error(\`Node "\${nodeId}" not found\`);
-        // Compute inputs first
+
         const inputValues = new Map();
         for (const input of node.input_nodes) {
             inputValues.set(input[0], await this.run(input[1]));
@@ -123,7 +114,7 @@ class FlowExecutor {
         }
       
 
-        // Retrieve precompiled function
+
         const func = this.codeMap.get(nodeId);
         if (typeof func !== "function") {
             throw new Error(\`No function found in codeMap for node  "\${nodeId}"\`);
@@ -137,14 +128,12 @@ class FlowExecutor {
 
         // Execute function with computed inputs
         const result = await func(...inputs);
-        // Cache result
+
         this.outputCache.set(nodeId, result);
         return result;
     }
 
-    /**
-     * Returns all cached outputs
-     */
+
     get outputs() {
         return this.outputCache;
     }
@@ -153,7 +142,7 @@ class FlowExecutor {
 async function runAllNonOutputNodesThenRoot(nodeMap, codeMap) {
   const executor = new FlowExecutor([...nodeMap.values()], codeMap);
 
-  // 1. Collect all nodes with output_type === false (except root)
+
   const nonOutputNodes = [];
   let rootId = null;
 
@@ -167,77 +156,35 @@ async function runAllNonOutputNodesThenRoot(nodeMap, codeMap) {
     }
   }
 
-  // 2. Run all non-output nodes, sequentially
+
   for (const id of nonOutputNodes) {
-    console.log(\`Running \${id}...\`);
+
     await executor.run(id).then(result => {
-      console.log(\`Result for \${id}:\`, result);
+     
     });
   }
   if("${modelType}" === "ON_TRAIN") {
     browser.runtime.sendMessage({type: "finishTraining", filterId: "${filterId}"});
   }
-  // 3. Run root last
+
   if (rootId === null) {
     throw new Error(\`No root node found\`);
   }
 
-  console.log(\`Running root...\`);
   const finalResult = await executor.run(rootId);
-  console.log("Root result:", finalResult);
+
 
   return finalResult;
 }
 
 runAllNonOutputNodesThenRoot(nodeMap, codeMap);
 
-// const executor = new FlowExecutor([...nodeMap.values()], codeMap);
-// executor.run("\${rootId}").then(result => {
-//     console.log(result); 
-// });
 
-// fetch("https://example.com/")
-//   .then(response => response.text())
-//   .then(html => console.log(html))
-//   .catch(err => console.error(err));
-
-  // browser.runtime.sendMessage({type: "closeTab"}).then((response) => {
-  //  console.log("Got response:", response);
-  // })
-  // .catch((err) => {
-  //  console.error("Error sending message:", err);
-  // });
-  
-//   document.querySelectorAll("*").forEach(el => {
-//   el.style.backgroundColor = "red";
-// });
-
-
-//   browser.runtime.sendMessage({type: "getData", filterId: "0", dataId: "a"}).then((response) => {
-//    console.log("Got response:", response);
-//    return response;
-//   })
-//   .then(response => browser.runtime.sendMessage({type: "setData", filterId: "0", dataId: "a", data: response + 1}))
-//   .catch((err) => {
-//    console.error("Error sending message:", err);
-//   });
 
 
 
 `;
 
-  // browser.runtime.sendMessage({type: "getData", filterId: "0", dataId: "a"}).then((response) => {
-  //  console.log("Got response:", response);
-  //  return response;
-  // })
-  // .then(response => browser.runtime.sendMessage({type: "setData", filterId: "0", dataId: "a", data: response + 1}))
-  // .catch((err) => {
-  //  console.error("Error sending message:", err);
-  // });
-
-  // 1️⃣ Class definitions as a string
-
-  // 2️⃣ Map definition and population
   let mapCode = `const filterId = "${filterId}";\n\n const nodeMap = new Map();\n\n`;
 
   nodeMap.forEach((node, key) => {
@@ -258,7 +205,7 @@ runAllNonOutputNodesThenRoot(nodeMap, codeMap);
     }
   });
 
-  // Now generate input node connection lines
+  // generate input node connection lines
   mapCode += `\n// Connect node inputs\n`;
   nodeMap.forEach((node, key) => {
     node.input_nodes.forEach((inputNode, arg) => {
@@ -270,10 +217,8 @@ runAllNonOutputNodesThenRoot(nodeMap, codeMap);
       });
     });
   });
-  // Combine everything into
-  //  one JS string
+  // Combine everything into one string
   const output =
-    "{" + classDefs + "\n" + mapCode + "\n" + generateCodeMapJS([...nodeMap.values()]) + "\n" + executor + "}";
-  console.log(output);
+    "{" + classDefinitions + "\n" + mapCode + "\n" + generateCodeMapJS([...nodeMap.values()]) + "\n" + executor + "}";
   return output;
 }

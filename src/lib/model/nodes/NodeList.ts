@@ -1,5 +1,5 @@
 import NodeType from "./NodeType";
-
+// list of all default node types
 export const CLOSE = new NodeType(
   "Close tab",
   true,
@@ -169,7 +169,7 @@ const FIRST_N = new NodeType(
     ["n", false],
   ],
   true,
-  "retur ...array.slice(0, n);"
+  "return ...array.slice(0, n);"
 );
 
 const FIRST_N_NODES = new NodeType(
@@ -181,7 +181,7 @@ const FIRST_N_NODES = new NodeType(
     ["n", false],
   ],
   true,
-  "retur ...array.slice(0, n);"
+  "return ...array.slice(0, n);"
 );
 
 const RANDOM_SAMPLE = new NodeType(
@@ -838,92 +838,6 @@ const TO_UPPERCASE = new NodeType(
 return string.toUpperCase();
 `
 );
-
-// // Assumes "model" is a function stored somewhere or passed in
-// const PREDICT = new NodeType(
-//   "Predict",
-//   true,
-//   false,
-//   [["model", false], ["input", false]],
-//   true,
-//   `
-// if (typeof model !== "function")
-//   throw new Error("model is not a function");
-
-// return model(input);
-// `
-// );
-
-// // Simple evaluation: predictions vs labels → accuracy
-// const EVALUATE = new NodeType(
-//   "Evaluate",
-//   true,
-//   false,
-//   [["predictions", true], ["labels", true]],
-//   true,
-//   `
-// if (predictions.length !== labels.length)
-//   throw new Error("predictions and labels must be same length");
-
-// let correct = 0;
-// for (let i = 0; i < predictions.length; i++) {
-//   if (predictions[i] === labels[i]) correct++;
-// }
-
-// return {
-//   accuracy: correct / predictions.length
-// };
-// `
-// );
-
-// const PRODUCT = new NodeType("websiteData", true, false, [], true, "");
-// const PRODUCT = new NodeType("websiteData", true, false, [], true, "");
-// const PRODUCT = new NodeType("websiteData", true, false, [], true, "");
-// const PRODUCT = new NodeType("websiteData", true, false, [], true, "");
-// const PRODUCT = new NodeType("websiteData", true, false, [], true, "");
-
-// const DEFAULT_NODE_TYPES = new Set([
-//   // Existing nodes
-//   CLOSE,
-//   SET_FILTER_DATA,
-//   GET_FILTER_DATA,
-//   GET_FILTER_WEBSITES,
-//   SORT_ASCENDING,
-//   SORT_DESCENDING,
-//   FIRST_N,
-//   RANDOM_SAMPLE,
-//   DEDUPLICATE,
-//   MAX,
-//   MIN,
-//   RANDOM_SPLIT,
-//   SUM,
-//   PRODUCT,
-
-//   // New Array / Data nodes
-//   FLATTEN_ARRAY,
-//   FILTER_BY_CONDITION,
-//   MAP_TRANSFORM,
-//   FIND_ELEMENT,
-//   INDEX_OF_ELEMENT,
-
-//   // New Math / Statistics nodes
-//   MEAN,
-//   MEDIAN,
-//   STANDARD_DEVIATION,
-//   VARIANCE,
-//   MODE,
-//   MINMAX_NORMALIZE,
-
-//   // New Random / Sampling nodes
-//   RANDOM_SHUFFLE,
-//   RANDOM_PICK,
-
-//   // New String / Text nodes
-//   TRIM_CLEAN,
-//   REGEX_REPLACE,
-//   TO_LOWERCASE,
-//   TO_UPPERCASE,
-// ]);
 
 // ---------------- Browser / Tab Operations ----------------
 export const BROWSER_NODE_TYPES = new Set([
